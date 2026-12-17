@@ -344,13 +344,16 @@ function WallEditor({
   const [busy, setBusy] = useState('');
   const [exportNote, setExportNote] = useState<{ ok: boolean; text: string } | null>(null);
   const resolve = async (id: string) => (await originals.resolve(id)) ?? resolveLibrary(id);
+  /* Several bookings share a partner name (BESTSELLER STORES, Apranga), so the
+     booking id keeps their files apart. */
+  const fileBase = [fileSlug(design.name), design.bookingId?.toLowerCase()].filter(Boolean).join('-');
 
   const exportPrint = async () => {
     setBusy('print');
     setExportNote(null);
     try {
       const { bytes, checks: c } = await buildWallPrintPdf(design, resolve, await loadFonts());
-      downloadBytes(bytes, `${fileSlug(design.name)}-hero-wall-print.pdf`, 'application/pdf');
+      downloadBytes(bytes, `${fileBase}-hero-wall-print.pdf`, 'application/pdf');
       setExportNote({ ok: true, text: summarize(c) });
     } catch (e) {
       setExportNote({ ok: false, text: e instanceof Error ? e.message : 'Could not build the PDF.' });
@@ -366,7 +369,7 @@ function WallEditor({
       const bytes = await buildWallProofPdf([design], resolveLibrary, await loadFonts(), () =>
         isTemplate ? 'Template' : (entry?.subtitle ?? 'Custom wall'),
       );
-      downloadBytes(bytes, `${fileSlug(design.name)}-proof.pdf`, 'application/pdf');
+      downloadBytes(bytes, `${fileBase}-proof.pdf`, 'application/pdf');
       setExportNote({ ok: true, text: 'Proof downloaded.' });
     } catch (e) {
       setExportNote({ ok: false, text: e instanceof Error ? e.message : 'Could not build the proof.' });
